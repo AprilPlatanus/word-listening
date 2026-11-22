@@ -458,7 +458,14 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(
 .wrow .mk{flex:none;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:5px;line-height:1.7}
 .wrow b{flex:none;max-width:50%;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wrow .df{flex:1 1 0;min-width:0;font-size:11.5px;color:var(--muted);
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  display:flex;flex-direction:column;gap:2px}
+.wrow .df .d1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+/* 拔高释义：错题行第二行，小标签 + 深一档的字，只有这个词有拔高释义时才出现 */
+.wrow .df .d2{display:flex;align-items:baseline;gap:5px;font-size:11px;color:var(--ink-2);
+  line-height:1.45;white-space:normal}
+.wrow .df .d2 i{flex:none;font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.04em;
+  color:var(--acc-d);background:rgba(var(--acc-rgb),.12);border:1px solid rgba(var(--acc-rgb),.22);
+  border-radius:4px;padding:0 4px;line-height:1.5}
 .wrow .sp{flex:none;font-size:10.5px;color:var(--faint);opacity:0;transition:.15s}
 .wrow:hover .sp{opacity:1}
 .wrow.forgot{border-color:var(--bad-bd);border-left-color:var(--bad);background:var(--bad-bg)}
@@ -796,6 +803,7 @@ body.adj-open #toast{bottom:250px}
   .wrow{flex-wrap:wrap;gap:3px 8px}
   .wrow b{max-width:100%}
   .wrow .df{flex-basis:100%;white-space:normal;line-height:1.5}
+  .wrow .df .d1{white-space:normal;line-height:1.5}
   .wrow .sp{display:none}
   .wr-legend .lg-tip{margin-left:0;flex-basis:100%}
   .resume .rs-txt{flex:1 1 120px}
@@ -1704,6 +1712,25 @@ const BUILTIN = (typeof BUILTIN_BOOKS === "undefined" ? [] : BUILTIN_BOOKS).map(
   });
   return { name: String(b[0] || "内置词库"), words: list };
 });
+/* 拔高释义索引：老错题记录里只存了基础释义，翻错题本时按单词回查一次补上，
+   这样升级前的记录也能看到拔高释义（同一个词跨书时取第一条有拔高释义的） */
+const BUILTIN_X = (function () {
+  const m = new Map();
+  BUILTIN.forEach(function (b) {
+    b.words.forEach(function (w) {
+      if (!w.x) return;
+      const k = w.w.toLowerCase();
+      if (!m.has(k)) m.set(k, w.x);
+    });
+  });
+  return m;
+})();
+/** 取一个词条的拔高释义：记录里存过就用存的，老记录回查内置词库 */
+function extraOf(it) {
+  if (it && it.x) return it.x;
+  if (!it) return "";
+  return BUILTIN_X.get(String(it.w || "").toLowerCase()) || "";
+}
 function biBookIndex() {
   const i = Math.round(Number(cfg.biBook));
   return isFinite(i) && i >= 0 && i < BUILTIN.length ? i : 0;
@@ -3519,10 +3546,10 @@ function finishSession(early) {
   if (!sessStart) { sessStart = endTs; dur = 0; }
   sessAcc = dur; segStart = 0;
 
-  // 错题归档：模糊 / 忘了都算错题，存进本机错题本
+  // 错题归档：模糊 / 忘了都算错题，存进本机错题本（基础释义 + 拔高释义一起存）
   const wrong = queue
     .filter(i => marks[i] === "vague" || marks[i] === "forgot")
-    .map(i => ({ w: words[i].w, d: words[i].d || "", mark: marks[i] }));
+    .map(i => ({ w: words[i].w, d: words[i].d || "", x: words[i].x || "", mark: marks[i] }));
   if (total) {
     const lib = activeLib();
     records.push({
@@ -4132,11 +4159,12 @@ function wrongStats() {
       const k = String(it.w || "").toLowerCase();
       if (!k) return;
       let o = map.get(k);
-      if (!o) { o = { w: it.w, d: it.d || "", count: 0, vague: 0, forgot: 0, last: 0 }; map.set(k, o); }
+      if (!o) { o = { w: it.w, d: it.d || "", x: extraOf(it), count: 0, vague: 0, forgot: 0, last: 0 }; map.set(k, o); }
       o.count++; markCount++;
       if (it.mark === "forgot") o.forgot++; else o.vague++;
       o.last = Math.max(o.last, r.ts || 0);
       if (!o.d && it.d) o.d = it.d;
+      if (!o.x) o.x = extraOf(it);
     });
   });
   const list = Array.from(map.values()).sort((a, b) => b.count - a.count || b.last - a.last);
@@ -4148,7 +4176,7 @@ function dedupeEntries(items) {
     const k = String(it.w || "").toLowerCase();
     if (!k || seen.has(k)) return;
     seen.add(k);
-    out.push({ w: it.w, d: it.d || "" });
+    out.push({ w: it.w, d: it.d || "", x: extraOf(it) });
   });
   return out;
 }
@@ -4213,10 +4241,14 @@ function renderWrongBook() {
     const open = !wrong.length || wrOpen.has(r.id);
     const list = wrong.map(it => {
       const forgot = it.mark === "forgot";
+      const x = extraOf(it);                 // 拔高释义：老记录按词回查内置词库补上
       return '<button type="button" class="wrow ' + (forgot ? "forgot" : "vague") + '" data-w="' + esc(it.w) + '" title="点一下听发音">' +
         '<span class="mk">' + (forgot ? "忘了" : "模糊") + "</span>" +
         "<b>" + esc(it.w) + "</b>" +
-        '<span class="df">' + esc(it.d || "") + "</span>" +
+        '<span class="df' + (x ? " hasx" : "") + '">' +
+          '<span class="d1">' + esc(it.d || "") + "</span>" +
+          (x ? '<span class="d2"><i>拔高</i>' + esc(x) + "</span>" : "") +
+        "</span>" +
         '<span class="sp">🔊</span>' +
       "</button>";
     }).join("");
@@ -4265,13 +4297,13 @@ function downloadCSV(filename, rows) {
   downloadText(filename, csv, "text/csv");
 }
 function exportWrongCSV(one) {
-  const rows = [["序号", "单词", "释义", "标记", "开始时间", "结束时间", "用时", "词库", "本轮词数"]];
+  const rows = [["序号", "单词", "基础释义", "拔高释义", "标记", "开始时间", "结束时间", "用时", "词库", "本轮词数"]];
   const src = one ? [one] : records.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
   let n = 0;
   src.forEach(r => {
     const sp = recSpan(r);
     (r.wrong || []).forEach(it => {
-      rows.push([++n, it.w, it.d || "",
+      rows.push([++n, it.w, it.d || "", extraOf(it),
         it.mark === "forgot" ? "忘了" : "模糊",
         sp.start ? fmtStamp(sp.start) : "",
         sp.end ? fmtStamp(sp.end) : "",
@@ -4302,7 +4334,7 @@ function bindWrongBook() {
   };
   $("#btnWrToLib").onclick = () => {
     const st = wrongStats();
-    retestWrong(st.list.map(o => ({ w: o.w, d: o.d })), "全部 " + fmtDate(Date.now(), true).slice(5));
+    retestWrong(st.list.map(o => ({ w: o.w, d: o.d, x: o.x })), "全部 " + fmtDate(Date.now(), true).slice(5));
   };
   $("#btnWrClear").onclick = () => {
     if (!records.length) { toast("本来就是空的"); return; }
