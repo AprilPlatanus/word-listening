@@ -456,7 +456,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(
 .wr-tgl .hd{display:block;min-width:0}
 .wr-tgl .t{display:block;font-size:13px;font-weight:600;color:var(--ink-2)}
 .wr-tgl .t .no{color:var(--gold-d)}
-.wr-tgl .t .lib{font-weight:500;color:var(--muted)}
+.wr-tgl .t .lb{font-weight:500;color:var(--muted)}
 /* 内置词库的范围（如 1～150）：跟着词库名走，但单独一段浅金色，一眼看得出测的是哪一段 */
 .rg{font-style:normal;font-weight:600;color:var(--gold-d);
   font-variant-numeric:tabular-nums;letter-spacing:.01em;white-space:nowrap}
@@ -4426,7 +4426,7 @@ function renderWrongBook() {
     const hdInner = (wrong.length ? '<span class="car"></span>' : '<span class="car blank"></span>') +
       '<span class="hd">' +
         '<span class="t"><span class="no">第 ' + noOf.get(r.id) + " 次测试</span>" +
-          (r.libName ? ' · <span class="lib">' + libTagHTML(r) + "</span>" : "") +
+          (r.libName ? ' · <span class="lb">' + libTagHTML(r) + "</span>" : "") +
           ' · 错词 <span class="cnt">' + wrong.length + "</span>/" + (r.total || 0) +
           (r.early ? " · 提前结束，答 " + (r.done || 0) + " 个" : "") + "</span>" +
         recTimeInline(r) +
