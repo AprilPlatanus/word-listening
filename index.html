@@ -1402,6 +1402,7 @@ mutual,相互的"></textarea>
       </button>
       <div class="wr-lastrows" id="wrLastRows" hidden></div>
       <div class="wcard-ft">
+        <button class="btn gold" id="btnWrRetestLast" hidden>重测本次错词</button>
         <button class="btn" id="btnWrExportLast">导出本次成绩 CSV</button>
       </div>
     </section>
@@ -4369,6 +4370,15 @@ function renderLastScore() {
   }
   const exp = $("#btnWrExportLast");
   if (exp) exp.disabled = !wrong.length;
+  // 重测本次错词：直接拿这一轮的错词开测（全对的一轮没有可重测的，按钮不出现）
+  const rt = $("#btnWrRetestLast");
+  if (rt) {
+    rt.hidden = !wrong.length;
+    rt.textContent = "重测本次错词" + (wrong.length ? "（" + wrong.length + "）" : "");
+    rt.title = wrong.length
+      ? "把这一轮答错的 " + wrong.length + " 个词建成临时词库，立刻重练一遍"
+      : "";
+  }
 }
 function renderWrongBook() {
   const box = $("#wrList");
@@ -4491,6 +4501,12 @@ function bindWrongBook() {
   if (foldLast) foldLast.onclick = () => { wrLastOpen = !wrLastOpen; renderLastScore(); };
   const expLast = $("#btnWrExportLast");
   if (expLast) expLast.onclick = () => { const r = lastRecord(); if (r) exportWrongCSV(r); };
+  const rtLast = $("#btnWrRetestLast");
+  if (rtLast) rtLast.onclick = () => {
+    const r = lastRecord();
+    if (!r || !(r.wrong || []).length) { toast("这一轮没有错词，直接再来一轮吧"); return; }
+    retestWrong(dedupeEntries(r.wrong), fmtDate(r.ts, true).slice(5));
+  };
   const lastRows = $("#wrLastRows");
   if (lastRows) lastRows.onclick = e => {
     const chip = e.target.closest(".wrow");
