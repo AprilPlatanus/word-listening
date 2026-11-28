@@ -4446,7 +4446,7 @@ function renderWrongBook() {
       : '<div class="wr-tgl" style="cursor:default">' + hdInner + '</div>';
     const btns = '<div class="wr-btns">' +
       (wrong.length
-        ? '<button class="btn gold" data-act="retest" title="把这次的错词建成一个词库并立即重练">导入本次错词到词库</button>' +
+        ? '<button class="btn gold" data-act="retest" title="把这一轮答错的词建成临时词库，立刻重练一遍">重测本次错词</button>' +
           '<button class="btn" data-act="csv">导出本次错词 CSV</button>'
         : '<span class="badge" style="background:var(--ok-bg);color:var(--ok-ink)">全对</span>') +
       '<button class="btn danger" data-act="del">删除本次记录</button>' +
