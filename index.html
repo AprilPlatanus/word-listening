@@ -395,47 +395,82 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(
 .count-row .mini{flex:none;margin-left:0}
 
 /* ============ 错题本 ============ */
-.wrong-layout{display:grid;grid-template-columns:minmax(0,1fr) 306px;gap:18px;align-items:start}
-.wr-main{padding:18px}
-.wr-side{padding:16px;position:sticky;top:18px}
-.wr-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:2px 0 14px;max-width:400px}
-.wr-stat{padding:10px 12px;border:1px solid var(--line-2);border-radius:12px;background:var(--panel-2)}
-.wr-stat b{display:block;font-size:19px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.2}
-.wr-stat span{font-size:11px;color:var(--muted)}
-.wr-stat.bad b{color:var(--bad)}
-.wr-stat.warn b{color:var(--warn)}
-.wr-stat.ok b{color:var(--ok)}
-#wrLast{font-size:14px}
-.wr-acts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
-.wr-acts .btn{padding:7px 12px;font-size:12.5px}
-.wr-sep{border:0;border-top:1px solid var(--line-2);margin:16px 0 4px}
-.wr-item{padding:12px 0 4px;border-bottom:1px solid var(--line-2)}
-.wr-item:last-child{border-bottom:0}
-.wr-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.wr-hd .t{font-size:13px;font-weight:600;color:var(--ink-2)}
-.wr-hd .m{font-size:11.5px;color:var(--muted);margin-top:2px}
-/* 每一轮的起止时刻 + 用时 */
-.wr-tgl .tm{display:block;font-size:11px;color:var(--muted);margin-top:3px;
-  font-variant-numeric:tabular-nums;letter-spacing:.01em}
-.wr-btns{display:flex;gap:6px;flex-wrap:wrap}
-.wr-btns .btn{padding:4px 9px;font-size:11.5px;border-radius:8px}
-/* 每条测试记录可折叠：点日期那一栏（或左侧小箭头）收起 / 展开本次错词 */
-.wr-tgl{display:flex;align-items:flex-start;gap:8px;flex:1 1 auto;min-width:0;
+.wr-wrap{display:flex;flex-direction:column;gap:16px}
+.wcard{padding:18px 20px}
+.wcard[hidden]{display:none}
+.wcard-hd{display:flex;align-items:center;gap:9px;margin:0 0 14px;font-size:15px;font-weight:650;color:var(--ink)}
+.wcard-hd i{flex:none;width:3px;height:15px;border-radius:2px;background:var(--acc)}
+.wcard-hd .sub{font-style:normal;font-weight:500;font-size:11.5px;color:var(--faint)}
+.wcard-hd .badge{margin-left:auto}
+/* 最近一次成绩：五格数字卡 */
+.wr-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.wr-kpi{padding:14px 8px 11px;text-align:center;border-radius:11px;
+  background:var(--gold-l);border:1px solid rgba(var(--acc-rgb),.22)}
+.wr-kpi b{display:block;font-size:24px;font-weight:700;line-height:1.15;color:var(--gold-d);
+  font-variant-numeric:tabular-nums;letter-spacing:.01em;white-space:nowrap}
+.wr-kpi span{display:block;margin-top:4px;font-size:11px;color:var(--muted)}
+.wr-kpi.bad b{color:var(--bad-ink)}
+.wr-kpi.warn b{color:var(--warn-ink)}
+.wr-meta{margin:12px 0 0;font-size:12.5px;color:var(--muted);line-height:1.7}
+.wr-meta b{color:var(--ink-2);font-weight:600}
+.wr-meta .sep{color:var(--faint);margin:0 7px}
+/* 一轮的起止时刻与总用时：一条浅金底的时间带 */
+.wr-bar{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;margin-top:10px;
+  padding:9px 13px;border-radius:9px;background:var(--gold-l);
+  border:1px solid rgba(var(--acc-rgb),.22);font-size:12px;color:var(--ink-2);
+  font-variant-numeric:tabular-nums}
+.wr-bar .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.wr-bar .dot.ok{background:var(--ok)}
+.wr-bar .dot.bad{background:var(--bad)}
+.wr-bar .sp{color:var(--muted)}
+.wr-bar .sp b{font-weight:650;color:var(--ink-2)}
+.wr-bar .arrow{color:var(--faint);margin:0 1px}
+/* 折叠条：本次测试明细 */
+.wr-foldbar{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;
+  padding:9px 13px;border-radius:9px;border:1px solid var(--line-2);background:var(--panel-2);
+  font:inherit;font-size:12.5px;color:var(--ink-2);text-align:left;cursor:pointer;transition:.15s}
+.wr-foldbar:hover{background:var(--panel-hi);border-color:rgba(var(--acc-rgb),.3)}
+.wr-foldbar .car{flex:none;width:0;height:0;border-top:5.5px solid var(--gold-d);
+  border-left:4.5px solid transparent;border-right:4.5px solid transparent;transition:transform .18s ease}
+.wr-foldbar[aria-expanded=true] .car{transform:rotate(90deg)}
+.wr-foldbar em{margin-left:auto;font-style:normal;font-size:11px;color:var(--faint)}
+.wr-lastrows{margin-top:8px}
+.wr-lastrows[hidden]{display:none}
+.wr-acts{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wr-sum{margin:0;font-size:12px;color:var(--muted);line-height:1.7}
+.wr-sum b{color:var(--ink-2);font-weight:600;font-variant-numeric:tabular-nums}
+.wr-actbtn{display:flex;gap:8px;flex-wrap:wrap}
+.wr-actbtn .btn{padding:6px 12px;font-size:12px}
+.wcard-ft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.wcard-ft .btn{padding:6px 12px;font-size:12px}
+.wcard-ft .hint{margin:0;font-size:11.5px;color:var(--faint)}
+/* 每条测试记录：第 N 次测试 · 词库 · 错词 x/总，下一行起止与用时 */
+.wr-item{border-top:1px solid var(--line-2);padding:13px 0 6px}
+.wr-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 16px;flex-wrap:wrap}
+.wr-tgl{display:flex;align-items:flex-start;gap:9px;flex:1 1 320px;min-width:0;
   padding:0;margin:0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
-.wr-tgl .car{flex:none;width:0;height:0;margin-top:6px;
-  border-top:6px solid var(--faint);border-left:4.5px solid transparent;border-right:4.5px solid transparent;
-  transition:transform .18s ease}
-.wr-tgl .car.blank{border:0;width:8px;height:0;margin-top:0}
-.wr-tgl:hover .car:not(.blank){border-top-color:var(--gold-d)}
+.wr-tgl .car{flex:none;width:0;height:0;margin-top:5px;border-top:6px solid var(--acc);
+  border-left:4.5px solid transparent;border-right:4.5px solid transparent;transition:transform .18s ease}
+.wr-tgl .car.blank{border:0;width:9px;height:0;margin-top:0}
+.wr-tgl:hover .car{border-top-color:var(--acc-d)}
 .wr-tgl .hd{display:block;min-width:0}
-.wr-tgl .t{display:block}
-.wr-tgl .m{display:block}
-.wr-item.folded{padding-bottom:10px}
-.wr-item.folded .wr-hd{align-items:center}
+.wr-tgl .t{display:block;font-size:13px;font-weight:600;color:var(--ink-2)}
+.wr-tgl .t .no{color:var(--gold-d)}
+.wr-tgl .t .lib{font-weight:500;color:var(--muted)}
+.wr-tgl .t .cnt{color:var(--bad-ink);font-weight:650}
+.wr-tgl .tm{display:block;margin-top:4px;font-size:11.5px;color:var(--muted);
+  font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.wr-tgl .tm .dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:4px;vertical-align:1px}
+.wr-tgl .tm .dot.ok{background:var(--ok)}
+.wr-tgl .tm .dot.bad{background:var(--bad)}
+.wr-tgl .tm .arrow{color:var(--faint);margin:0 4px}
+.wr-btns{display:flex;gap:7px;flex-wrap:wrap}
+.wr-btns .btn{padding:5px 11px;font-size:11.5px;border-radius:8px}
+.wr-btns .btn.danger{color:var(--bad-ink);border-color:var(--bad-bd);background:var(--bad-bg)}
+.wr-btns .btn.danger:hover{background:var(--bad-bg2);border-color:var(--bad)}
 .wr-item.folded .wr-tgl .car{transform:rotate(-90deg)}
-.wr-item.folded .wr-tgl .m::after{content:" · 已收起";color:var(--faint)}
 .wr-item.folded .wr-rows{display:none}
-.wr-item.folded .wr-tgl .t .badge{opacity:.75}
+.wr-item .wr-rows{padding-left:15px}
 /* 错词按行列出：红色 = 忘了，黄色 = 模糊 */
 .wr-legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 12px;
   font-size:11.5px;color:var(--muted)}
@@ -464,7 +499,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(
 .wrow .df .d2{display:flex;align-items:baseline;gap:5px;font-size:11px;color:var(--ink-2);
   line-height:1.45;white-space:normal}
 .wrow .df .d2 i{flex:none;font-style:normal;font-size:9.5px;font-weight:600;letter-spacing:.04em;
-  color:var(--acc-d);background:rgba(var(--acc-rgb),.12);border:1px solid rgba(var(--acc-rgb),.22);
+  color:var(--gold-d);background:rgba(var(--acc-rgb),.12);border:1px solid rgba(var(--acc-rgb),.22);
   border-radius:4px;padding:0 4px;line-height:1.5}
 .wrow .sp{flex:none;font-size:10.5px;color:var(--faint);opacity:0;transition:.15s}
 .wrow:hover .sp{opacity:1}
@@ -474,12 +509,16 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(
 .wrow.vague{border-color:var(--warn-bd);border-left-color:var(--warn);background:var(--warn-bg)}
 .wrow.vague:hover{background:var(--warn-bg2)}
 .wrow.vague .mk{background:var(--warn-tag);color:var(--warn-ink)}
-.wrtop{list-style:none;margin:0;padding:0;max-height:min(56vh,520px);overflow:auto}
-.wrtop li{display:flex;align-items:center;gap:8px;padding:6px 7px;border-radius:8px;font-size:12.5px;cursor:pointer}
-.wrtop li:hover{background:var(--gold-l)}
-.wrtop .rk{width:17px;flex:none;font-size:10.5px;color:var(--faint);text-align:right;font-variant-numeric:tabular-nums}
-.wrtop .wd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.wrtop .ct{flex:none;font-size:11px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+.wrtop{list-style:none;margin:0;padding:0;display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}
+.wrtop li{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:9px;font-size:12.5px;
+  cursor:pointer;border:1px solid var(--line-2);background:var(--panel-2);transition:.15s}
+.wrtop li:hover{background:var(--gold-l);border-color:rgba(var(--acc-rgb),.3)}
+.wrtop .rk{flex:none;min-width:15px;font-size:10.5px;color:var(--faint);text-align:right;font-variant-numeric:tabular-nums}
+.wrtop .wd{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;color:var(--ink-2)}
+.wrtop .ct{flex:none;font-size:11px;color:var(--bad-ink);font-weight:600;background:var(--bad-bg);
+  border-radius:5px;padding:0 5px;line-height:1.6;font-variant-numeric:tabular-nums}
+.wrtop .empty{grid-column:1/-1;justify-content:center;border:0;background:none;color:var(--muted);cursor:default}
 .wr-empty{text-align:center;padding:44px 16px;color:var(--muted);font-size:12.5px;line-height:1.9}
 .wr-empty h3{margin:0 0 6px;font-size:15px;font-weight:650;color:var(--ink-2)}
 .wr-empty .btn{margin-top:12px}
@@ -769,10 +808,10 @@ body.adj-open #toast{bottom:250px}
   .set.wide{grid-column:span 3}
   .app{padding:16px 14px 34px}
   .playarea{min-height:290px;padding:20px 8px 12px}
-  .wrong-layout{grid-template-columns:1fr}
-  .wr-main{order:1}
-  .wr-side{position:static;order:2}
-  .wrtop{max-height:none}
+  /* 错题本：五格统计卡改成三列，时间带允许折行 */
+  .wr-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .wr-kpi b{font-size:20px}
+  .wr-tgl{flex:1 1 100%}
   /* 窄屏只剩 3 列：停留按钮独占一行，别撑出隐藏列 */
   .stay-set{grid-column:1 / -1}
   #revealStayHint{grid-column:1 / -1;padding-top:3px}
@@ -798,7 +837,19 @@ body.adj-open #toast{bottom:250px}
   .stay-seg button{padding:7px 0}
   .chips{width:100%;margin-left:0}
   .answer .def{font-size:15px}
-  .wr-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* 手机：统计卡两列，错词条目按钮整排换行 */
+  .wr-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .wr-kpi:last-child{grid-column:1 / -1}
+  .wr-kpi{padding:11px 6px 9px}
+  .wr-kpi b{font-size:19px}
+  .wcard{padding:14px 13px}
+  .wcard-hd{font-size:14px}
+  .wr-actbtn{width:100%}
+  .wr-actbtn .btn{flex:1 1 auto}
+  .wr-btns{width:100%}
+  .wr-btns .btn{flex:1 1 auto}
+  .wr-bar{font-size:11.5px;gap:3px 10px;padding:8px 10px}
+  .wr-foldbar em{display:none}
   /* 窄屏错词行：单词一行，释义换到第二行，不挤成一团 */
   .wrow{flex-wrap:wrap;gap:3px 8px}
   .wrow b{max-width:100%}
@@ -1333,28 +1384,35 @@ mutual,相互的"></textarea>
   </section>
 
   <!-- ============ 错题本 ============ -->
-  <section id="viewWrong" class="wrong-layout" hidden>
+  <section id="viewWrong" class="wr-wrap" hidden>
 
-    <div class="panel wr-main">
-      <div class="panel-hd">
-        <h2>错 题 本</h2>
-        <div class="hd-right">
-          <span class="badge" id="wrBadge">0 个错词</span>
-        </div>
+    <!-- 最近一次测试成绩 -->
+    <section class="panel wcard" id="wrLastCard">
+      <h2 class="wcard-hd"><i></i>最近一次测试成绩</h2>
+      <div class="wr-kpis" id="wrKpis"></div>
+      <p class="wr-meta" id="wrMeta"></p>
+      <div class="wr-bar" id="wrBar"></div>
+      <button type="button" class="wr-foldbar" id="wrFoldLast" aria-expanded="false">
+        <span class="car"></span>
+        <span id="wrFoldTxt">本次测试明细</span>
+        <em>只列答错的词</em>
+      </button>
+      <div class="wr-lastrows" id="wrLastRows" hidden></div>
+      <div class="wcard-ft">
+        <button class="btn" id="btnWrExportLast">导出本次成绩 CSV</button>
       </div>
+    </section>
 
-      <div class="wr-stats" id="wrStats">
-        <div class="wr-stat" title="做过几轮听测（含提前结束的）">
-          <b id="wrTimes">0</b><span>测试次数</span></div>
-        <div class="wr-stat" title="最近一次测试的时间">
-          <b id="wrLast">—</b><span>最近一次</span></div>
-      </div>
-
+    <!-- 错题本：按测试次数归档 -->
+    <section class="panel wcard">
+      <h2 class="wcard-hd"><i></i>错题本<em class="sub">（按测试次数归档 · 点击每条展开）</em></h2>
       <div class="wr-acts">
-        <button class="btn gold" id="btnWrExport">导出全部错题 CSV</button>
-        <button class="btn" id="btnWrToLib">全部错词 → 新词库</button>
-        <button class="btn" id="btnWrFoldAll" hidden>收起全部</button>
-        <button class="btn" id="btnWrClear">清空记录</button>
+        <p class="wr-sum" id="wrSum">—</p>
+        <div class="wr-actbtn">
+          <button class="btn" id="btnWrFoldAll" hidden>全部展开</button>
+          <button class="btn gold" id="btnWrToLib">全部错词导入词库</button>
+          <button class="btn" id="btnWrExport">导出全部错词 CSV</button>
+        </div>
       </div>
 
       <p class="wr-legend" id="wrLegend" hidden>
@@ -1364,16 +1422,17 @@ mutual,相互的"></textarea>
       </p>
 
       <div id="wrList"></div>
-    </div>
+    </section>
 
-    <aside class="panel wr-side">
-      <div class="panel-hd">
-        <h2>高 频 错 词</h2>
-        <span class="badge" id="wrTopBadge">—</span>
-      </div>
+    <!-- 高频错词 -->
+    <section class="panel wcard">
+      <h2 class="wcard-hd"><i></i>高频错词<span class="badge" id="wrBadge">0 个错词</span></h2>
       <ol class="wrtop" id="wrTopList"></ol>
-      <p class="hint" style="margin-top:10px">点任意词可听发音。每次测试的错词都可以点日期那一栏（或左侧小箭头）收起 / 展开，最近一次默认展开，方便先看最新的。</p>
-    </aside>
+      <div class="wcard-ft">
+        <span class="hint" id="wrTopHint">按出错次数排序，点任意词可听发音</span>
+        <button class="btn" id="btnWrClear">清空全部记录</button>
+      </div>
+    </section>
   </section>
 
   <!-- ============ 音频切分 ============ -->
@@ -4192,16 +4251,97 @@ function syncWrFoldAll() {
   const anyOpen = items.some(it => !it.classList.contains("folded"));
   btn.textContent = anyOpen ? "收起全部" : "展开全部";
 }
+/* 一条记录的起止时间带：● 开始 … → ● 结束 … · 总用时 …（老记录缺字段就少写，不编） */
+function recBarHTML(r) {
+  const sp = recSpan(r);
+  if (!sp.start) {
+    return '<span><span class="dot bad"></span>结束 ' + fmtDate(sp.end || r.ts, true) + " · 用时未记录</span>";
+  }
+  return '<span><span class="dot ok"></span>开始 ' + fmtStamp(sp.start) + "</span>" +
+    '<span class="arrow">→</span>' +
+    '<span><span class="dot bad"></span>结束 ' + fmtStamp(sp.end) + "</span>" +
+    (sp.dur ? '<span class="sp">总用时 <b>' + fmtDur(sp.dur) + "</b></span>" : "") +
+    (r.resumed ? '<span class="sp">含接续</span>' : "");
+}
+/* 列表行里的紧凑时间行：开始 → 结束 · 总用时 · 记得 / 模糊 / 忘了 */
+function recTimeInline(r) {
+  const sp = recSpan(r);
+  const head = sp.start
+    ? '<span class="dot ok"></span>开始 ' + fmtStamp(sp.start) +
+      '<span class="arrow">→</span><span class="dot bad"></span>结束 ' + fmtStamp(sp.end) +
+      (sp.dur ? " · 总用时 " + fmtDur(sp.dur) : "") + (r.resumed ? " · 含接续" : "")
+    : '<span class="dot bad"></span>结束 ' + fmtDate(sp.end || r.ts, true) + " · 用时未记录";
+  return '<span class="tm">' + head + " · 记得 " + (r.know || 0) +
+    " · 模糊 " + (r.vague || 0) + " · 忘了 " + (r.forgot || 0) + "</span>";
+}
+/* 错词行：红色 = 忘了、黄色 = 模糊，点一下读发音；有拔高释义就多一行 */
+function wrongRowHTML(it) {
+  const forgot = it.mark === "forgot";
+  const x = extraOf(it);                 // 拔高释义：老记录按词回查内置词库补上
+  return '<button type="button" class="wrow ' + (forgot ? "forgot" : "vague") + '" data-w="' + esc(it.w) + '" title="点一下听发音">' +
+    '<span class="mk">' + (forgot ? "忘了" : "模糊") + "</span>" +
+    "<b>" + esc(it.w) + "</b>" +
+    '<span class="df' + (x ? " hasx" : "") + '">' +
+      '<span class="d1">' + esc(it.d || "") + "</span>" +
+      (x ? '<span class="d2"><i>拔高</i>' + esc(x) + "</span>" : "") +
+    "</span>" +
+    '<span class="sp">🔊</span>' +
+  "</button>";
+}
+function lastRecord() {
+  return records.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0))[0] || null;
+}
+/* 「最近一次测试成绩」卡：五格数字 + 词库 / 错词数 + 起止时间带 + 明细折叠 */
+let wrLastOpen = false;
+function renderLastScore() {
+  const card = $("#wrLastCard");
+  if (!card) return;
+  const r = lastRecord();
+  if (!r) { card.hidden = true; return; }
+  card.hidden = false;
+  const total = Number(r.total) || 0;
+  const know = Number(r.know) || 0;
+  const vague = Number(r.vague) || 0;
+  const forgot = Number(r.forgot) || 0;
+  const rate = total ? Math.round(know / total * 100) : 0;
+  const sp = recSpan(r);
+  const wrong = r.wrong || [];
+  $("#wrKpis").innerHTML =
+    '<div class="wr-kpi"><b>' + know + "/" + total + "</b><span>记得</span></div>" +
+    '<div class="wr-kpi"><b>' + rate + '%</b><span>正确率</span></div>' +
+    '<div class="wr-kpi warn"><b>' + vague + "</b><span>模糊</span></div>" +
+    '<div class="wr-kpi bad"><b>' + forgot + "</b><span>忘了</span></div>" +
+    '<div class="wr-kpi"><b>' + (sp.dur ? fmtDur(sp.dur) : "—") + "</b><span>总用时</span></div>";
+  $("#wrMeta").innerHTML = "词库：<b>" + esc(r.libName || "—") + "</b>" +
+    '<span class="sep">|</span>共 <b>' + total + "</b> 词" +
+    '<span class="sep">|</span>错词 <b>' + wrong.length + "</b> 个" +
+    (r.early ? '<span class="sep">|</span>提前结束，答 <b>' + (r.done || 0) + "</b> 个" : "");
+  $("#wrBar").innerHTML = recBarHTML(r);
+
+  const fold = $("#wrFoldLast"), box = $("#wrLastRows"), txt = $("#wrFoldTxt");
+  if (!wrong.length) {
+    txt.textContent = "本次没有错词，全部记得";
+    fold.disabled = true;
+    fold.setAttribute("aria-expanded", "false");
+    box.hidden = true; box.innerHTML = "";
+  } else {
+    txt.textContent = "本次测试明细 · 共 " + total + " 词 · 错词 " + wrong.length + " 个 · 点击" +
+      (wrLastOpen ? "收起" : "展开");
+    fold.disabled = false;
+    fold.setAttribute("aria-expanded", String(wrLastOpen));
+    box.hidden = !wrLastOpen;
+    box.innerHTML = wrLastOpen ? '<div class="wr-rows">' + wrong.map(wrongRowHTML).join("") + "</div>" : "";
+  }
+  const exp = $("#btnWrExportLast");
+  if (exp) exp.disabled = !wrong.length;
+}
 function renderWrongBook() {
   const box = $("#wrList");
   if (!box) return;
   const st = wrongStats();
   const uniq = st.list.length;
-  $("#wrTimes").textContent = records.length;
-  const last = records.reduce((m, r) => Math.max(m, r.ts || 0), 0);
-  $("#wrLast").textContent = last ? fmtDate(last, true).slice(5) : "—";
   $("#wrBadge").textContent = uniq + " 个错词";
-  $("#wrTopBadge").textContent = uniq ? "TOP " + Math.min(20, uniq) : "—";
+  renderLastScore();
   $("#btnWrExport").disabled = uniq === 0;
   $("#btnWrToLib").disabled = uniq === 0;
   const legend = $("#wrLegend");
@@ -4214,6 +4354,18 @@ function renderWrongBook() {
     '<span class="wd">' + esc(o.w) + '</span><span class="ct">×' + o.count + "</span></li>"
   ).join("") || '<li class="empty" style="cursor:default">还没有错词</li>';
 
+  // 汇总行：共 N 次测试 · 有错词 M 次 · 累计错词 K 个
+  const sumEl = $("#wrSum");
+  if (sumEl) {
+    sumEl.hidden = !records.length;
+    sumEl.innerHTML = "共 <b>" + records.length + "</b> 次测试 · 有错词 <b>" +
+      records.filter(r => (r.wrong || []).length).length + "</b> 次 · 累计错词 <b>" + st.marks + "</b> 个";
+  }
+  const clr = $("#btnWrClear");
+  if (clr) clr.disabled = !records.length;
+  const topHint = $("#wrTopHint");
+  if (topHint) topHint.textContent = uniq ? "按出错次数排序，点任意词可听发音" : "还没有错词，先去做一轮听测";
+
   if (!records.length) {
     box.innerHTML = '<div class="wr-empty"><h3>还没有测试记录</h3>' +
       "做完一轮听测，标成「模糊 / 忘了」的词会自动进这里。<br>可以按次查看、导出 CSV，也能一键变成新词库重练。" +
@@ -4224,59 +4376,39 @@ function renderWrongBook() {
     return;
   }
 
-  const rows = records.slice().sort((a, b) => (b.ts || 0) - (a.ts || 0));
-  // 首次进入只展开最近一次，历史记录默认收起；之后新产生的记录自动展开
+  // 第几次测试：按时间升序编号，最新的一轮排在最上面
+  const asc = records.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0));
+  const noOf = new Map(asc.map((r, i) => [r.id, i + 1]));
+  const rows = asc.slice().reverse();
+  // 默认全部收起：本轮明细在顶上「最近一次测试成绩」里，列表不重复摊开
   const ids = rows.map(r => r.id);
-  if (!wrSeen) {
-    wrSeen = new Set(ids);
-    const newestWrong = rows.find(r => (r.wrong || []).length);   // 最近一次有错词的
-    if (newestWrong) wrOpen.add(newestWrong.id);
-  } else {
-    ids.forEach(id => { if (!wrSeen.has(id)) { wrSeen.add(id); wrOpen.add(id); } });
-    Array.from(wrOpen).forEach(id => { if (ids.indexOf(id) < 0) wrOpen.delete(id); });
-  }
+  if (!wrSeen) wrSeen = new Set(ids); else ids.forEach(id => wrSeen.add(id));
+  Array.from(wrOpen).forEach(id => { if (ids.indexOf(id) < 0) wrOpen.delete(id); });
 
   box.innerHTML = rows.map(r => {
     const wrong = r.wrong || [];
-    const open = !wrong.length || wrOpen.has(r.id);
-    const list = wrong.map(it => {
-      const forgot = it.mark === "forgot";
-      const x = extraOf(it);                 // 拔高释义：老记录按词回查内置词库补上
-      return '<button type="button" class="wrow ' + (forgot ? "forgot" : "vague") + '" data-w="' + esc(it.w) + '" title="点一下听发音">' +
-        '<span class="mk">' + (forgot ? "忘了" : "模糊") + "</span>" +
-        "<b>" + esc(it.w) + "</b>" +
-        '<span class="df' + (x ? " hasx" : "") + '">' +
-          '<span class="d1">' + esc(it.d || "") + "</span>" +
-          (x ? '<span class="d2"><i>拔高</i>' + esc(x) + "</span>" : "") +
-        "</span>" +
-        '<span class="sp">🔊</span>' +
-      "</button>";
-    }).join("");
-    const sp = recSpan(r);
-    // 这一轮的起止与用时：老记录只存了结束时间，缺的字段就老实少写，不编
-    const timeLine = '<span class="tm">' + (sp.start
-      ? "开始 " + fmtClockSec(sp.start) + (sp.end ? " · 结束 " + fmtClockSec(sp.end) : "") +
-        (sp.dur ? " · 用时 " + fmtDur(sp.dur) : "") + (r.resumed ? " · 含接续" : "")
-      : "结束 " + fmtDate(sp.end || r.ts, true) + " · 用时未记录") + "</span>";
-    const hdInner = (wrong.length ? '<span class="car"></span>' : '<span class="car blank"></span>') + '<span class="hd">' +
-        '<span class="t">' + fmtDate(r.ts, true) + " " + (wrong.length
-          ? '<span class="badge" style="background:var(--bad-bg);color:var(--bad-ink)">' + wrong.length + " 个错词</span>"
-          : '<span class="badge" style="background:var(--ok-bg);color:var(--ok-ink)">全对</span>') + "</span>" +
-        '<span class="m">' + (r.libName ? "「" + esc(r.libName) + "」· " : "") + "共 " + r.total + " 词" +
-          (r.early ? " · 提前结束，答 " + (r.done || 0) + " 个" : "") +
-          " · 记得 " + r.know + " / 模糊 " + r.vague + " / 忘了 " + r.forgot + "</span>" +
-        timeLine +
+    const open = wrOpen.has(r.id);
+    const hdInner = (wrong.length ? '<span class="car"></span>' : '<span class="car blank"></span>') +
+      '<span class="hd">' +
+        '<span class="t"><span class="no">第 ' + noOf.get(r.id) + " 次测试</span>" +
+          (r.libName ? ' · <span class="lib">' + esc(r.libName) + "</span>" : "") +
+          ' · 错词 <span class="cnt">' + wrong.length + "</span>/" + (r.total || 0) +
+          (r.early ? " · 提前结束，答 " + (r.done || 0) + " 个" : "") + "</span>" +
+        recTimeInline(r) +
       "</span>";
     const hd = wrong.length
       ? '<button type="button" class="wr-tgl" data-act="fold" aria-expanded="' + open + '" title="展开 / 收起这次测试的错词">' + hdInner + '</button>'
       : '<div class="wr-tgl" style="cursor:default">' + hdInner + '</div>';
+    const btns = '<div class="wr-btns">' +
+      (wrong.length
+        ? '<button class="btn gold" data-act="retest" title="把这次的错词建成一个词库并立即重练">导入本次错词到词库</button>' +
+          '<button class="btn" data-act="csv">导出本次错词 CSV</button>'
+        : '<span class="badge" style="background:var(--ok-bg);color:var(--ok-ink)">全对</span>') +
+      '<button class="btn danger" data-act="del">删除本次记录</button>' +
+    "</div>";
     return '<div class="wr-item' + (open ? "" : " folded") + '" data-id="' + r.id + '">' +
-      '<div class="wr-hd">' + hd + '<div class="wr-btns">' +
-        (wrong.length ? '<button class="btn" data-act="retest">重练这 ' + wrong.length + " 个</button>" +
-                        '<button class="btn" data-act="csv">导出 CSV</button>' : "") +
-        '<button class="btn" data-act="del">删除</button>' +
-      "</div></div>" +
-      (wrong.length ? '<div class="wr-rows">' + list + "</div>" : "") +
+      '<div class="wr-hd">' + hd + btns + "</div>" +
+      (wrong.length ? '<div class="wr-rows">' + wrong.map(wrongRowHTML).join("") + "</div>" : "") +
     "</div>";
   }).join("");
   syncWrFoldAll();
@@ -4319,6 +4451,16 @@ function exportWrongCSV(one) {
 }
 function bindWrongBook() {
   $("#btnWrExport").onclick = () => exportWrongCSV(null);
+  // 最近一次成绩卡：明细折叠 + 导出本次
+  const foldLast = $("#wrFoldLast");
+  if (foldLast) foldLast.onclick = () => { wrLastOpen = !wrLastOpen; renderLastScore(); };
+  const expLast = $("#btnWrExportLast");
+  if (expLast) expLast.onclick = () => { const r = lastRecord(); if (r) exportWrongCSV(r); };
+  const lastRows = $("#wrLastRows");
+  if (lastRows) lastRows.onclick = e => {
+    const chip = e.target.closest(".wrow");
+    if (chip) { stopPlayback(); speakOnce(chip.dataset.w); }
+  };
   $("#btnWrFoldAll").onclick = () => {
     const items = Array.from(document.querySelectorAll("#wrList .wr-item"))
       .filter(it => it.querySelector(".wr-rows"));
