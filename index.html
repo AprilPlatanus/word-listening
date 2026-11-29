@@ -401,6 +401,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(
 .wcard-hd{display:flex;align-items:center;gap:9px;margin:0 0 14px;font-size:15px;font-weight:650;color:var(--ink)}
 .wcard-hd i{flex:none;width:3px;height:15px;border-radius:2px;background:var(--acc)}
 .wcard-hd .sub{font-style:normal;font-weight:500;font-size:11.5px;color:var(--faint)}
+.wcard-hd .tt{white-space:nowrap}
 .wcard-hd .badge{margin-left:auto}
 /* 最近一次成绩：五格数字卡 */
 .wr-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -522,6 +523,28 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(
 .wrtop .ct{flex:none;font-size:11px;color:var(--bad-ink);font-weight:600;background:var(--bad-bg);
   border-radius:5px;padding:0 5px;line-height:1.6;font-variant-numeric:tabular-nums}
 .wrtop .empty{grid-column:1/-1;justify-content:center;border:0;background:none;color:var(--muted);cursor:default}
+
+/* 分书错词本：一本书一个胶囊，下面按错误次数排行 */
+.wr-books{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 11px}
+.bchip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
+  border:1px solid var(--line-2);background:var(--panel-2);font:inherit;font-size:12.5px;
+  color:var(--ink-2);cursor:pointer;transition:.15s}
+.bchip:hover{border-color:rgba(var(--acc-rgb),.35);color:var(--gold-d)}
+.bchip b{font-size:11.5px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+.bchip.on{background:var(--gold-l);border-color:rgba(var(--acc-rgb),.45);color:var(--gold-d);font-weight:650}
+.bchip.on b{color:var(--gold-d)}
+.wr-booklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.brow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:9px;
+  border:1px solid var(--line-2);background:var(--panel-2);font:inherit;text-align:left;
+  cursor:pointer;transition:.15s}
+.brow:hover{background:var(--gold-l);border-color:rgba(var(--acc-rgb),.28)}
+.brow .rk{flex:none;width:20px;font-size:11px;color:var(--faint);text-align:right;font-variant-numeric:tabular-nums}
+.brow .wd{flex:none;min-width:104px;font-size:13px;font-weight:650;color:var(--ink)}
+.brow .df{flex:1 1 0;min-width:0;font-size:11.5px;color:var(--muted);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brow .bd{flex:none;font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.brow .ct{flex:none;min-width:38px;text-align:right;font-size:12px;font-weight:700;color:var(--bad-ink);
+  font-variant-numeric:tabular-nums}
 .wr-empty{text-align:center;padding:44px 16px;color:var(--muted);font-size:12.5px;line-height:1.9}
 .wr-empty h3{margin:0 0 6px;font-size:15px;font-weight:650;color:var(--ink-2)}
 .wr-empty .btn{margin-top:12px}
@@ -815,6 +838,14 @@ body.adj-open #toast{bottom:250px}
   .wr-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
   .wr-kpi b{font-size:20px}
   .wr-tgl{flex:1 1 100%}
+  /* 分书错词本：窄屏省掉「忘了 / 模糊」分项，留单词 + 释义 + 次数 */
+  .brow{padding:9px 11px;gap:8px}
+  .brow .wd{min-width:84px;font-size:12.5px}
+  .brow .bd{display:none}
+  .bchip{padding:6px 11px;font-size:12px}
+  /* 分书错词本标题：副标题太长时整体掉到第二行，别把「分书错词本」挤断 */
+  #wrByBookCard .wcard-hd{flex-wrap:wrap;row-gap:3px}
+  #wrByBookCard .wcard-hd .sub{flex:1 1 100%;margin-left:12px;line-height:1.6}
   /* 窄屏只剩 3 列：停留按钮独占一行，别撑出隐藏列 */
   .stay-set{grid-column:1 / -1}
   #revealStayHint{grid-column:1 / -1;padding-top:3px}
@@ -1426,6 +1457,18 @@ mutual,相互的"></textarea>
       </p>
 
       <div id="wrList"></div>
+    </section>
+
+    <!-- 分书错词本：按内置词库汇总 -->
+    <section class="panel wcard" id="wrByBookCard" hidden>
+      <h2 class="wcard-hd"><i></i><span class="tt">分书错词本</span><em class="sub">（只汇总三本内置书 · 同一本各范围合并 · 按错误次数排序）</em></h2>
+      <div class="wr-books" id="wrBooks"></div>
+      <p class="wr-meta" id="wrBookMeta"></p>
+      <ol class="wr-booklist" id="wrBookList"></ol>
+      <div class="wcard-ft">
+        <span class="hint">点单词可听发音 · 自己录入的词库不计入，看下方「高频错词」</span>
+        <button class="btn gold" id="btnWrBookRetest">重测这本错词</button>
+      </div>
     </section>
 
     <!-- 高频错词 -->
@@ -4236,6 +4279,79 @@ function wrongStats() {
   const list = Array.from(map.values()).sort((a, b) => b.count - a.count || b.last - a.last);
   return { list, marks: markCount };
 }
+/* ---------------- 分书错词本：内置词库各汇总一本 ---------------- */
+/** 这条记录用的是哪本内置书（老记录名后面可能带「第 1–60 个」，按前缀认） */
+function builtinBookOf(r) {
+  const name = String((r && r.libName) || "");
+  if (!name) return "";
+  const hit = BUILTIN.find(b => name === b.name || name.indexOf(b.name) === 0);
+  return hit ? hit.name : "";
+}
+/** 按内置书归并所有测试轮次：同一本的任何范围都算一本，词按累计错误次数排 */
+function wrongByBook() {
+  const map = new Map();
+  records.forEach(r => {
+    const book = builtinBookOf(r);
+    if (!book) return;
+    let g = map.get(book);
+    if (!g) { g = { name: book, rounds: 0, marks: 0, ranges: new Set(), items: new Map() }; map.set(book, g); }
+    g.rounds++;
+    const rg = recLibRange(r);
+    if (rg) g.ranges.add(rg[0] + "–" + rg[1]);
+    (r.wrong || []).forEach(it => {
+      const k = String(it.w || "").toLowerCase().trim();
+      if (!k) return;
+      let o = g.items.get(k);
+      if (!o) { o = { w: it.w, d: it.d || "", x: extraOf(it), count: 0, vague: 0, forgot: 0, last: 0 }; g.items.set(k, o); }
+      o.count++; g.marks++;
+      if (it.mark === "forgot") o.forgot++; else o.vague++;
+      o.last = Math.max(o.last, r.ts || 0);
+      if (!o.d && it.d) o.d = it.d;
+      if (!o.x) o.x = extraOf(it);
+    });
+  });
+  return Array.from(map.values())
+    .filter(g => g.items.size)          // 只出过错词的书才成册
+    .map(g => ({
+      name: g.name, rounds: g.rounds, marks: g.marks, uniq: g.items.size,
+      ranges: Array.from(g.ranges),
+      words: Array.from(g.items.values()).sort((a, b) => b.count - a.count || b.last - a.last)
+    }))
+    .sort((a, b) => b.marks - a.marks || b.uniq - a.uniq);
+}
+let wrBookSel = "";
+function renderWrongByBook() {
+  const card = $("#wrByBookCard"), chips = $("#wrBooks"), listEl = $("#wrBookList");
+  if (!card || !chips || !listEl) return;
+  const groups = wrongByBook();
+  if (!groups.length) { card.hidden = true; return; }
+  card.hidden = false;
+  if (!groups.some(g => g.name === wrBookSel)) wrBookSel = groups[0].name;
+  chips.innerHTML = groups.map(g =>
+    '<button type="button" class="bchip' + (g.name === wrBookSel ? " on" : "") + '" data-book="' + esc(g.name) +
+    '" aria-pressed="' + (g.name === wrBookSel) + '">' + esc(g.name) + "<b>" + g.marks + " 次</b></button>"
+  ).join("");
+  const g = groups.find(x => x.name === wrBookSel) || groups[0];
+  const meta = $("#wrBookMeta");
+  if (meta) {
+    meta.innerHTML = "测试 <b>" + g.rounds + "</b> 次" +
+      (g.ranges.length ? '<span class="sep">|</span>涉及范围 <b>' + esc(g.ranges.join("、")) + "</b>" : "") +
+      '<span class="sep">|</span>错词 <b>' + g.uniq + '</b> 个' +
+      '<span class="sep">|</span>累计错误 <b>' + g.marks + "</b> 次";
+  }
+  listEl.innerHTML = g.words.map((o, i) =>
+    '<li><button type="button" class="brow" data-w="' + esc(o.w) + '" title="点一下听发音' +
+      (o.x ? " · 拔高：" + esc(o.x) : "") + '">' +
+      '<span class="rk">' + (i + 1) + "</span>" +
+      '<span class="wd">' + esc(o.w) + "</span>" +
+      '<span class="df">' + esc(o.d || "") + "</span>" +
+      '<span class="bd">忘了 ' + o.forgot + " · 模糊 " + o.vague + "</span>" +
+      '<span class="ct">×' + o.count + "</span>" +
+    "</button></li>"
+  ).join("");
+  const btn = $("#btnWrBookRetest");
+  if (btn) btn.textContent = "重测这本错词（" + g.uniq + "）";
+}
 function dedupeEntries(items) {
   const seen = new Set(), out = [];
   items.forEach(it => {
@@ -4387,6 +4503,7 @@ function renderWrongBook() {
   const uniq = st.list.length;
   $("#wrBadge").textContent = uniq + " 个错词";
   renderLastScore();
+  renderWrongByBook();      // 分书错词本：没有内置书的错词时整张卡片隐藏
   $("#btnWrExport").disabled = uniq === 0;
   $("#btnWrToLib").disabled = uniq === 0;
   const legend = $("#wrLegend");
@@ -4511,6 +4628,26 @@ function bindWrongBook() {
   if (lastRows) lastRows.onclick = e => {
     const chip = e.target.closest(".wrow");
     if (chip) { stopPlayback(); speakOnce(chip.dataset.w); }
+  };
+  // 分书错词本：切换词书 / 点词发音 / 重测这一本
+  const bookChips = $("#wrBooks");
+  if (bookChips) bookChips.onclick = e => {
+    const chip = e.target.closest(".bchip");
+    if (!chip) return;
+    wrBookSel = chip.dataset.book || "";
+    renderWrongByBook();
+  };
+  const bookList = $("#wrBookList");
+  if (bookList) bookList.onclick = e => {
+    const row = e.target.closest(".brow");
+    if (row) { stopPlayback(); speakOnce(row.dataset.w); }
+  };
+  const bookRt = $("#btnWrBookRetest");
+  if (bookRt) bookRt.onclick = () => {
+    const g = wrongByBook().find(x => x.name === wrBookSel) || wrongByBook()[0];
+    if (!g) { toast("这本还没有错词"); return; }
+    retestWrong(g.words.map(o => ({ w: o.w, d: o.d, x: o.x })),
+      g.name + " " + fmtDate(Date.now(), true).slice(5));
   };
   $("#btnWrFoldAll").onclick = () => {
     const items = Array.from(document.querySelectorAll("#wrList .wr-item"))
