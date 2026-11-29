@@ -524,15 +524,38 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(
   border-radius:5px;padding:0 5px;line-height:1.6;font-variant-numeric:tabular-nums}
 .wrtop .empty{grid-column:1/-1;justify-content:center;border:0;background:none;color:var(--muted);cursor:default}
 
-/* 分书错词本：一本书一个胶囊，下面按错误次数排行 */
-.wr-books{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 11px}
-.bchip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;
-  border:1px solid var(--line-2);background:var(--panel-2);font:inherit;font-size:12.5px;
-  color:var(--ink-2);cursor:pointer;transition:.15s}
-.bchip:hover{border-color:rgba(var(--acc-rgb),.35);color:var(--gold-d)}
-.bchip b{font-size:11.5px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
-.bchip.on{background:var(--gold-l);border-color:rgba(var(--acc-rgb),.45);color:var(--gold-d);font-weight:650}
-.bchip.on b{color:var(--gold-d)}
+/* 分书错词本：一本一行、可折叠；右侧重测 / 导出，展开后是按错误次数排的清单 */
+.bk-list{display:flex;flex-direction:column;margin-top:2px}
+.bk{border-bottom:1px dashed var(--line-2);padding:0}
+.bk:last-child{border-bottom:0}
+.bk-hd{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:11px 0 10px}
+.bk-tgl{display:flex;align-items:flex-start;gap:9px;flex:1 1 340px;min-width:0;
+  padding:0;margin:0;background:none;border:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.bk-tgl .car{flex:none;width:0;height:0;margin-top:6px;border-top:6px solid var(--gold-d);
+  border-left:4.5px solid transparent;border-right:4.5px solid transparent;
+  transform:rotate(-90deg);transition:transform .18s ease}
+.bk-tgl[aria-expanded=true] .car{transform:rotate(0)}
+.bk-tgl:hover .nm{color:var(--gold-d)}
+.bk-tt{display:block;min-width:0}
+.bk-l1{display:block;font-size:13px;color:var(--ink-2);line-height:1.6}
+.bk-l1 .nm{font-weight:650;color:var(--gold-d)}
+.bk-l1 b{font-weight:650;color:var(--gold-d);font-variant-numeric:tabular-nums}
+.bk-l1 b.bad{color:var(--bad-ink)}
+.bk-l1 .ki,.bk-l2 .ki,.bk-l1 .nm{white-space:nowrap}
+.bk-l1 .ki::before,.bk-l2 .ki+.ki::before{content:"·";color:var(--faint);margin:0 5px}
+.bk-l2{display:block;margin-top:3px;font-size:11.5px;color:var(--muted);line-height:1.6;
+  font-variant-numeric:tabular-nums}
+.bk-l2 .ico{font-style:normal;margin-right:3px;font-size:11px;opacity:.85}
+.bk-l2 b{font-weight:650;color:var(--ink-2)}
+.bk-btns{display:flex;gap:7px;flex-wrap:wrap;flex:none;margin-left:auto}
+.bk-btns .btn{padding:5px 11px;font-size:11.5px;border-radius:8px}
+.bk-words{margin:0 0 13px;padding:0 0 0 18px}
+.bk-words[hidden]{display:none}
+.bk-ranges{margin:0 0 7px;font-size:11px;color:var(--faint);line-height:1.6;
+  font-variant-numeric:tabular-nums}
+.bk-ranges b{color:var(--gold-d);font-weight:600}
+.bk-empty{margin:0 0 12px;padding:10px 12px;border-radius:8px;background:var(--panel-2);
+  border:1px dashed var(--line-2);font-size:11.5px;color:var(--muted)}
 .wr-booklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .brow{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:9px;
   border:1px solid var(--line-2);background:var(--panel-2);font:inherit;text-align:left;
@@ -838,11 +861,15 @@ body.adj-open #toast{bottom:250px}
   .wr-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
   .wr-kpi b{font-size:20px}
   .wr-tgl{flex:1 1 100%}
-  /* 分书错词本：窄屏省掉「忘了 / 模糊」分项，留单词 + 释义 + 次数 */
+  /* 分书错词本：窄屏省掉「忘了 / 模糊」分项，留单词 + 释义 + 次数；按钮整排换行到右 */
   .brow{padding:9px 11px;gap:8px}
   .brow .wd{min-width:84px;font-size:12.5px}
   .brow .bd{display:none}
-  .bchip{padding:6px 11px;font-size:12px}
+  .bk-btns .btn{padding:5px 10px;font-size:11px}
+  /* 窄屏用 flex 让每个信息块整体换行，省掉行首的点 */
+  .bk-l1,.bk-l2{display:flex;flex-wrap:wrap;gap:1px 8px}
+  .bk-l1 .ki::before,.bk-l2 .ki+.ki::before{content:none}
+  .bk-words{padding-left:0}
   /* 分书错词本标题：副标题太长时整体掉到第二行，别把「分书错词本」挤断 */
   #wrByBookCard .wcard-hd{flex-wrap:wrap;row-gap:3px}
   #wrByBookCard .wcard-hd .sub{flex:1 1 100%;margin-left:12px;line-height:1.6}
@@ -880,6 +907,9 @@ body.adj-open #toast{bottom:250px}
   .wcard-hd{font-size:14px}
   .wr-actbtn{width:100%}
   .wr-actbtn .btn{flex:1 1 auto}
+  /* 分书错词本：这一颗按钮不必占满整行，收在右侧 */
+  #wrByBookCard .wr-actbtn{width:auto;margin-left:auto}
+  #wrByBookCard .wr-actbtn .btn{flex:0 0 auto;padding:5px 11px;font-size:11.5px}
   .wr-btns{width:100%}
   .wr-btns .btn{flex:1 1 auto}
   .wr-bar{font-size:11.5px;gap:3px 10px;padding:8px 10px}
@@ -1459,16 +1489,16 @@ mutual,相互的"></textarea>
       <div id="wrList"></div>
     </section>
 
-    <!-- 分书错词本：按内置词库汇总 -->
+    <!-- 分书错词本：按词库分类汇总，一册一行、可展开看排行 -->
     <section class="panel wcard" id="wrByBookCard" hidden>
-      <h2 class="wcard-hd"><i></i><span class="tt">分书错词本</span><em class="sub">（只汇总三本内置书 · 同一本各范围合并 · 按错误次数排序）</em></h2>
-      <div class="wr-books" id="wrBooks"></div>
-      <p class="wr-meta" id="wrBookMeta"></p>
-      <ol class="wr-booklist" id="wrBookList"></ol>
-      <div class="wcard-ft">
-        <span class="hint">点单词可听发音 · 自己录入的词库不计入，看下方「高频错词」</span>
-        <button class="btn gold" id="btnWrBookRetest">重测这本错词</button>
+      <h2 class="wcard-hd"><i></i><span class="tt">分书错词本</span><em class="sub">（按词库分类汇总 · 按错误频率排列）</em></h2>
+      <div class="wr-acts">
+        <p class="wr-sum" id="wrBookSum">—</p>
+        <div class="wr-actbtn">
+          <button class="btn" id="btnWrBooksFold">全部展开</button>
+        </div>
       </div>
+      <div class="bk-list" id="wrBooks"></div>
     </section>
 
     <!-- 高频错词 -->
@@ -4287,18 +4317,28 @@ function builtinBookOf(r) {
   const hit = BUILTIN.find(b => name === b.name || name.indexOf(b.name) === 0);
   return hit ? hit.name : "";
 }
-/** 按内置书归并所有测试轮次：同一本的任何范围都算一本，词按累计错误次数排 */
+/** 按词库归并所有测试轮次：内置书一本一册（各范围合并），自建词库合成「未归类」一册 */
+const BK_CUSTOM = "__custom";
 function wrongByBook() {
   const map = new Map();
   records.forEach(r => {
     const book = builtinBookOf(r);
-    if (!book) return;
-    let g = map.get(book);
-    if (!g) { g = { name: book, rounds: 0, marks: 0, ranges: new Set(), items: new Map() }; map.set(book, g); }
+    const key = book || BK_CUSTOM;
+    let g = map.get(key);
+    if (!g) {
+      g = { key, name: book || "自建词库", custom: !book, rounds: 0, wrongRounds: 0,
+        marks: 0, last: 0, ranges: new Set(), items: new Map() };
+      map.set(key, g);
+    }
     g.rounds++;
-    const rg = recLibRange(r);
-    if (rg) g.ranges.add(rg[0] + "–" + rg[1]);
-    (r.wrong || []).forEach(it => {
+    const wr = r.wrong || [];
+    if (wr.length) {
+      g.wrongRounds++;
+      g.last = Math.max(g.last, r.ts || 0);   // 这一册最近一次出错的时间
+      const rg = recLibRange(r);              // 只收真正出过错的范围，全对那轮不算
+      if (rg) g.ranges.add(rg[0] + "–" + rg[1]);
+    }
+    wr.forEach(it => {
       const k = String(it.w || "").toLowerCase().trim();
       if (!k) return;
       let o = g.items.get(k);
@@ -4311,46 +4351,99 @@ function wrongByBook() {
     });
   });
   return Array.from(map.values())
-    .filter(g => g.items.size)          // 只出过错词的书才成册
-    .map(g => ({
-      name: g.name, rounds: g.rounds, marks: g.marks, uniq: g.items.size,
-      ranges: Array.from(g.ranges),
-      words: Array.from(g.items.values()).sort((a, b) => b.count - a.count || b.last - a.last)
-    }))
+    .filter(g => g.items.size)          // 只出过错词的才成册
+    .map(g => {
+      const words = Array.from(g.items.values())
+        .sort((a, b) => b.count - a.count || b.last - a.last);
+      return {
+        key: g.key, name: g.name, custom: g.custom,
+        title: g.custom ? "自建词库 / 未归类错词本" : g.name + "错词本",
+        rounds: g.rounds, wrongRounds: g.wrongRounds, marks: g.marks,
+        uniq: words.length, last: g.last,
+        ranges: Array.from(g.ranges), words, top: words[0]
+      };
+    })
     .sort((a, b) => b.marks - a.marks || b.uniq - a.uniq);
 }
-let wrBookSel = "";
-function renderWrongByBook() {
-  const card = $("#wrByBookCard"), chips = $("#wrBooks"), listEl = $("#wrBookList");
-  if (!card || !chips || !listEl) return;
-  const groups = wrongByBook();
-  if (!groups.length) { card.hidden = true; return; }
-  card.hidden = false;
-  if (!groups.some(g => g.name === wrBookSel)) wrBookSel = groups[0].name;
-  chips.innerHTML = groups.map(g =>
-    '<button type="button" class="bchip' + (g.name === wrBookSel ? " on" : "") + '" data-book="' + esc(g.name) +
-    '" aria-pressed="' + (g.name === wrBookSel) + '">' + esc(g.name) + "<b>" + g.marks + " 次</b></button>"
-  ).join("");
-  const g = groups.find(x => x.name === wrBookSel) || groups[0];
-  const meta = $("#wrBookMeta");
-  if (meta) {
-    meta.innerHTML = "测试 <b>" + g.rounds + "</b> 次" +
-      (g.ranges.length ? '<span class="sep">|</span>涉及范围 <b>' + esc(g.ranges.join("、")) + "</b>" : "") +
-      '<span class="sep">|</span>错词 <b>' + g.uniq + '</b> 个' +
-      '<span class="sep">|</span>累计错误 <b>' + g.marks + "</b> 次";
-  }
-  listEl.innerHTML = g.words.map((o, i) =>
-    '<li><button type="button" class="brow" data-w="' + esc(o.w) + '" title="点一下听发音' +
+// 展开中的词书（默认全部收起，一屏能看完全部书的错误量）
+const bkOpen = new Set();
+function syncBkFoldAll() {
+  const btn = $("#btnWrBooksFold");
+  if (!btn) return;
+  const items = Array.from(document.querySelectorAll("#wrBooks .bk"));
+  if (!items.length) { btn.hidden = true; return; }
+  btn.hidden = false;
+  const allOpen = items.every(it => bkOpen.has(it.dataset.book));
+  btn.textContent = allOpen ? "全部收起" : "全部展开";
+}
+function bookWordRow(o, i) {
+  return '<li><button type="button" class="brow" data-w="' + esc(o.w) + '" title="点一下听发音' +
       (o.x ? " · 拔高：" + esc(o.x) : "") + '">' +
       '<span class="rk">' + (i + 1) + "</span>" +
       '<span class="wd">' + esc(o.w) + "</span>" +
       '<span class="df">' + esc(o.d || "") + "</span>" +
       '<span class="bd">忘了 ' + o.forgot + " · 模糊 " + o.vague + "</span>" +
       '<span class="ct">×' + o.count + "</span>" +
-    "</button></li>"
-  ).join("");
-  const btn = $("#btnWrBookRetest");
-  if (btn) btn.textContent = "重测这本错词（" + g.uniq + "）";
+    "</button></li>";
+}
+function renderWrongByBook() {
+  const card = $("#wrByBookCard"), box = $("#wrBooks");
+  if (!card || !box) return;
+  const groups = wrongByBook();
+  if (!groups.length) { card.hidden = true; return; }
+  card.hidden = false;
+
+  const totalMarks = groups.reduce((s, g) => s + g.marks, 0);
+  const totalUniq = groups.reduce((s, g) => s + g.uniq, 0);
+  const sum = $("#wrBookSum");
+  if (sum) {
+    sum.innerHTML = "共 <b>" + groups.length + "</b> 本词库有错词 · 去重错词 <b>" + totalUniq +
+      "</b> 个 · 累计错误 <b>" + totalMarks + "</b> 次 · 按错误次数从高到低排列";
+  }
+
+  box.innerHTML = groups.map(g => {
+    const open = bkOpen.has(g.key);
+    return '<div class="bk" data-book="' + esc(g.key) + '">' +
+      '<div class="bk-hd">' +
+        '<button type="button" class="bk-tgl" data-act="fold" aria-expanded="' + open +
+          '" title="展开 / 收起这一册的错词排行">' +
+          '<span class="car"></span>' +
+          '<span class="bk-tt">' +
+            '<span class="bk-l1"><span class="nm">' + esc(g.title) + "</span>" +
+              '<span class="ki">错词 <b>' + g.uniq + "</b> 个</span>" +
+              '<span class="ki">累计错误 <b class="bad">' + g.marks + "</b> 次</span>" +
+              '<span class="ki">涉及 <b>' + g.wrongRounds + "/" + g.rounds + "</b> 次测试</span></span>" +
+            '<span class="bk-l2"><i class="ico">📊</i>' +
+              '<span class="ki">错得最多: <b>' + esc(g.top.w) + "</b>（" + g.top.count + " 次）</span>" +
+              '<span class="ki">最近错误 ' + (g.last ? fmtStamp(g.last) : "—") + "</span></span>" +
+          "</span>" +
+        "</button>" +
+        '<div class="bk-btns">' +
+          '<button class="btn gold" data-act="retest" title="把这一册的 ' + g.uniq +
+            ' 个错词建成临时词库，立刻重练一遍">重测本书错词</button>' +
+          '<button class="btn" data-act="csv" title="导出这一册的错词清单 CSV">导出本书错词 CSV</button>' +
+        "</div>" +
+      "</div>" +
+      '<div class="bk-words"' + (open ? "" : " hidden") + ">" +
+        (g.ranges.length ? '<p class="bk-ranges">涉及范围 <b>' + esc(g.ranges.join("、")) + "</b></p>" : "") +
+        '<ol class="wr-booklist">' + g.words.map(bookWordRow).join("") + "</ol>" +
+      "</div>" +
+    "</div>";
+  }).join("");
+  syncBkFoldAll();
+}
+/** 导出一册的错词清单：同一本各范围的错词合并，带错误次数与最近出错时间 */
+function exportBookCSV(g) {
+  if (!g || !g.words.length) { toast("这一册还没有错词"); return; }
+  const rows = [["序号", "词库", "单词", "基础释义", "拔高释义",
+    "错误次数", "忘了", "模糊", "最近错误", "涉及范围"]];
+  g.words.forEach((o, i) => rows.push([
+    i + 1, g.name, o.w, o.d || "", o.x || "",
+    o.count, o.forgot, o.vague,
+    o.last ? fmtStamp(o.last) : "", g.ranges.join("、")
+  ]));
+  downloadCSV("错词本-" + safeName(g.name) + "-" + safeName(fmtDate(Date.now(), true)) + ".csv", rows);
+  toast("已导出 " + g.words.length + " 个错词");
 }
 function dedupeEntries(items) {
   const seen = new Set(), out = [];
@@ -4629,25 +4722,44 @@ function bindWrongBook() {
     const chip = e.target.closest(".wrow");
     if (chip) { stopPlayback(); speakOnce(chip.dataset.w); }
   };
-  // 分书错词本：切换词书 / 点词发音 / 重测这一本
-  const bookChips = $("#wrBooks");
-  if (bookChips) bookChips.onclick = e => {
-    const chip = e.target.closest(".bchip");
-    if (!chip) return;
-    wrBookSel = chip.dataset.book || "";
-    renderWrongByBook();
-  };
-  const bookList = $("#wrBookList");
-  if (bookList) bookList.onclick = e => {
+  // 分书错词本：展开 / 收起一册、点词发音、重测 / 导出这一册
+  const books = $("#wrBooks");
+  if (books) books.onclick = e => {
     const row = e.target.closest(".brow");
-    if (row) { stopPlayback(); speakOnce(row.dataset.w); }
+    if (row) { stopPlayback(); speakOnce(row.dataset.w); return; }
+    const bk = e.target.closest(".bk");
+    if (!bk) return;
+    const g = wrongByBook().find(x => x.key === bk.dataset.book);
+    if (!g) return;
+    const act = (e.target.closest("button[data-act]") || {}).dataset || {};
+    if (act.act === "retest") {
+      retestWrong(g.words.map(o => ({ w: o.w, d: o.d, x: o.x })),
+        g.name + " " + fmtDate(Date.now(), true).slice(5));
+    } else if (act.act === "csv") {
+      exportBookCSV(g);
+    } else if (act.act === "fold") {
+      const on = !bkOpen.has(g.key);
+      if (on) bkOpen.add(g.key); else bkOpen.delete(g.key);
+      const words = bk.querySelector(".bk-words");
+      if (words) words.hidden = !on;
+      const tgl = bk.querySelector(".bk-tgl");
+      if (tgl) tgl.setAttribute("aria-expanded", String(on));
+      syncBkFoldAll();
+    }
   };
-  const bookRt = $("#btnWrBookRetest");
-  if (bookRt) bookRt.onclick = () => {
-    const g = wrongByBook().find(x => x.name === wrBookSel) || wrongByBook()[0];
-    if (!g) { toast("这本还没有错词"); return; }
-    retestWrong(g.words.map(o => ({ w: o.w, d: o.d, x: o.x })),
-      g.name + " " + fmtDate(Date.now(), true).slice(5));
+  const bookFoldAll = $("#btnWrBooksFold");
+  if (bookFoldAll) bookFoldAll.onclick = () => {
+    const items = Array.from(document.querySelectorAll("#wrBooks .bk"));
+    if (!items.length) return;
+    const allOpen = items.every(it => bkOpen.has(it.dataset.book));
+    items.forEach(it => {
+      if (allOpen) bkOpen.delete(it.dataset.book); else bkOpen.add(it.dataset.book);
+      const words = it.querySelector(".bk-words");
+      if (words) words.hidden = allOpen;
+      const tgl = it.querySelector(".bk-tgl");
+      if (tgl) tgl.setAttribute("aria-expanded", String(!allOpen));
+    });
+    syncBkFoldAll();
   };
   $("#btnWrFoldAll").onclick = () => {
     const items = Array.from(document.querySelectorAll("#wrList .wr-item"))
