@@ -387,12 +387,31 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(
 .au-ft .btn{padding:6px 12px;font-size:12.5px;flex:none}
 .au-ft .au-grow{flex:1 1 auto}
 
-/* ---- 抽测数量 ---- */
+/* ---- 抽测数量 +「全部（整个范围）」功能框 ---- */
 .set label .mini{float:right;margin:-2px 0 0 0;padding:0 8px;line-height:15px;font-size:10.5px}
-.count-row{display:flex;align-items:center;gap:6px;min-width:0}
-.count-row input{width:64px;flex:none;padding:6px 8px;font-size:12.5px;border-radius:8px;background:var(--panel-3);text-align:center}
-.count-tip{flex:1;min-width:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.count-row .mini{flex:none;margin-left:0}
+/* 标签后跟一句小字：「不超过所选范围」 */
+.set label .lb-note{margin-left:5px;font-size:10px;font-style:normal;color:var(--faint);letter-spacing:0}
+.set.wide.count-set{grid-column:span 3}   /* 数量框 + 全部框 + 提示要横着放得下 */
+.count-row{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
+.count-row input{width:72px;flex:none;padding:6px 8px;font-size:13px;border-radius:8px;background:var(--panel-3);
+  text-align:center;font-variant-numeric:tabular-nums}
+.count-tip{flex:1 1 64px;min-width:0;font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 「全部」：数量框右边一个独立的小方框，勾上就是整轮抽满当前范围 */
+.set label.allbox{position:relative;display:inline-flex;align-items:center;gap:7px;flex:none;
+  height:31px;margin:0;padding:0 10px 0 8px;border-radius:8px;cursor:pointer;user-select:none;
+  border:1px solid var(--line-2);background:var(--panel-3);color:var(--ink-2);
+  font-size:12px;letter-spacing:0;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
+.set label.allbox:hover{border-color:rgba(var(--acc-rgb),.5)}
+.set label.allbox.on{border-color:var(--gold);background:var(--gold-l);color:var(--gold-d);font-weight:650}
+.set label.allbox input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;
+  opacity:0;cursor:pointer;background:none;border:0}
+.set label.allbox .bx{flex:none;display:grid;place-items:center;width:15px;height:15px;border-radius:4px;
+  border:1.5px solid var(--faint);background:var(--panel);color:transparent;
+  font-size:9.5px;font-weight:700;line-height:1;transition:.15s}
+.set label.allbox.on .bx{border-color:var(--gold);background:var(--gold);color:#fff}
+.set label.allbox input:focus-visible+.bx{box-shadow:0 0 0 2px var(--ring)}
+.set label.allbox em{font-style:normal;font-weight:400;font-size:11px;color:var(--muted);margin-left:1px}
+.set label.allbox.on em{color:inherit;opacity:.75}
 
 /* ============ 错题本 ============ */
 .wr-wrap{display:flex;flex-direction:column;gap:16px}
@@ -642,7 +661,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--gold);background:var(
 .set select,.set input{padding:6px 8px;font-size:12.5px;border-radius:8px;background:var(--panel-3)}
 .set.wide{grid-column:span 2}
 .set .unit{font-size:11px;color:var(--muted);margin-left:3px}
-.switch{display:flex;align-items:center;gap:7px;padding-top:15px;font-size:12px;color:var(--ink-2);cursor:pointer;user-select:none;grid-column:span 2;white-space:nowrap}
+.switch{display:flex;align-items:center;gap:7px;padding-top:15px;font-size:12px;color:var(--ink-2);cursor:pointer;user-select:none;grid-column:span 3;white-space:nowrap}
 .switch input{appearance:none;width:34px;height:19px;border-radius:20px;background:var(--line);position:relative;transition:.2s;cursor:pointer;flex:0 0 auto;border:none;padding:0}
 .switch input:checked{background:var(--gold)}
 .switch input::after{content:"";position:absolute;top:2px;left:2px;width:15px;height:15px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 2px rgba(0,0,0,.18)}
@@ -1336,11 +1355,17 @@ mutual,相互的"></textarea>
           <label>自定义地址（含 <code>{text}</code> 占位）</label>
           <input type="text" id="inpCustom" spellcheck="false" placeholder="https://your-tts.com/say?text={text}">
         </div>
-        <div class="set wide">
-          <label>抽测数量<button class="mini" id="btnCountAll" type="button" title="恢复为测试整个词库">全部</button></label>
+        <div class="set wide count-set">
+          <label>抽测数量<em class="lb-note">不超过所选范围</em></label>
           <div class="count-row">
-            <input type="number" id="inpCount" min="0" max="999" step="1" value="0" title="每轮从词库里抽多少个词，0 = 全部">
-            <span class="count-tip" id="countTip">0 = 全部</span>
+            <input type="number" id="inpCount" min="0" max="999" step="1" value="0"
+                   title="每轮从当前范围里抽几个词；勾选「全部」就整轮抽满">
+            <label class="allbox" id="allBox" title="全部测试：整轮抽满当前范围里的每一个词">
+              <input type="checkbox" id="chkCountAll" checked>
+              <span class="bx" aria-hidden="true">✓</span>
+              <span class="tx">全部<em>（整个范围）</em></span>
+            </label>
+            <span class="count-tip" id="countTip">全范围</span>
           </div>
         </div>
         <label class="switch" title="开启后每轮顺序随机"><input type="checkbox" id="chkShuffle">打乱顺序</label>
@@ -1710,7 +1735,7 @@ const LS = {
    配色默认金色、浅色模式 */
 const DEFAULTS = {
   engine: "youdao-us", voice: "", rate: 1, repeat: 1, gap: 1,
-  delay: 3, shuffle: true, customUrl: "", count: 0, audit: true, stay: 3,
+  delay: 3, shuffle: true, customUrl: "", count: 0, countLast: 0, audit: true, stay: 3,
   theme: "gold", dark: false,
   biBook: 0, biFrom: 1, biTo: 0        // 内置词库：上次选的书与范围（biTo=0 表示到书末）
 };
@@ -4120,25 +4145,62 @@ function syncSettingsUI() {
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", on ? "true" : "false");
   });
+  paintAllBox();
   paintCountTip();
   paintSetSum();
+}
+/** 「全部」功能框 = 这一轮会把整个范围都考完（cfg.count 记 0，或填得比范围还大） */
+function isCountAll() {
+  const n = Math.max(0, parseInt(cfg.count, 10) || 0);
+  if (!n) return true;
+  const size = poolSize();
+  return size > 0 && n >= size;
+}
+/** 只画勾选状态：数量框里的数字由 paintCountTip 负责 */
+function paintAllBox() {
+  const box = $("#allBox"), chk = $("#chkCountAll");
+  if (!box || !chk) return;
+  const on = isCountAll();
+  chk.checked = on;
+  box.classList.toggle("on", on);
+  box.title = on ? "已勾选：整轮抽满当前范围里的每一个词" : "勾选后整轮抽满当前范围，不用再填数量";
+}
+/** 勾 / 取消「全部」：勾上存 0，取消时把上次填的数还回来（没有就取 20 与范围的较小值） */
+function setCountAll(on) {
+  const size = poolSize();
+  if (on) {
+    const n = Math.max(0, parseInt(cfg.count, 10) || 0);
+    if (n > 0) cfg.countLast = n;
+    cfg.count = 0;
+  } else {
+    let n = Math.max(0, parseInt(cfg.countLast, 10) || 0);
+    if (!n) n = 20;
+    // 取消勾选就得真比范围小，否则又成了「全部」；范围只有 1 个词时只能全测
+    if (size > 1) n = Math.min(n, size - 1);
+    cfg.count = Math.max(1, n);
+  }
+  saveCfg(); syncSettingsUI(); syncGate();
+  return cfg.count;
 }
 /** 抽测数量提示：本轮范围有几个、这轮会抽几个 */
 function paintCountTip() {
   const tip = $("#countTip");
   if (!tip) return;
+  paintAllBox();      // 范围一改，勾选状态也可能跟着变（例如范围缩到比填的数还小）
   const size = poolSize();
   const n = effCount();
   const inp = $("#inpCount");
   if (inp) {
     // 输入框与上下箭头都以本轮范围为准，别让它指着一个范围外的数
     inp.max = String(size > 0 ? size : 999);
-    inp.title = "每轮从当前范围（" + (size || 0) + " 个）里抽几个，0 = 全部";
-    // 框里显示的是「真正会抽几个」；正在打字时不动，免得打断输入
-    if (document.activeElement !== inp && inp.value !== String(n)) inp.value = String(n);
+    inp.title = "每轮从当前范围（" + (size || 0) + " 个）里抽几个；勾选「全部」就整轮抽满";
+    // 框里显示的是「真正会抽几个」；勾着「全部」时就是范围总数。
+    // 正在打字时不动，免得打断输入
+    const show = String(n || size || 0);
+    if (document.activeElement !== inp && inp.value !== show) inp.value = show;
   }
-  if (!size) { tip.textContent = n ? "抽 " + n + " 个" : "0 = 全部"; return; }
-  if (!n) tip.textContent = "全部 " + size + " 个";
+  if (!size) { tip.textContent = n ? "抽 " + n + " 个" : "抽满整个词库"; return; }
+  if (!n) tip.textContent = "范围共 " + size + " 个";
   else if (n >= size) tip.textContent = "全抽 " + size + " 个";
   else tip.textContent = "抽 " + n + " / " + size;
 }
@@ -5652,16 +5714,31 @@ function bind() {
   $("#inpRepeat").onchange = e => {
     cfg.repeat = clamp(e.target.value, 1, 9, 1); saveCfg(); syncSettingsUI(); paintStage();
   };
+  const claimCount = () => {
+    // 勾着「全部」时点数量框 = 想自己填数字：先取消勾选，再全选原数字，直接覆盖输入
+    if (!isCountAll()) return;
+    setCountAll(false);
+    const i = $("#inpCount");
+    if (i) { i.focus(); i.select(); }
+  };
+  $("#inpCount").onfocus = claimCount;
+  $("#inpCount").onclick = claimCount;
   $("#inpCount").onchange = e => {
     // 上限就是本轮范围的大小，别让「抽 300 / 32」这种数字留在框里
     const size = poolSize();
-    cfg.count = clamp(e.target.value, 0, size > 0 ? size : 999, 0);
+    let v = clamp(e.target.value, 0, size > 0 ? size : 999, 0);
+    // 填到范围上限跟「全部」是一回事，就让它记成全部，勾选框也跟着回到勾上
+    if (size > 0 && v >= size) v = 0;
+    cfg.count = v;
+    if (v > 0) cfg.countLast = v;   // 记住这个数，下次取消「全部」还回来
     saveCfg(); syncSettingsUI(); syncGate();
   };
-  $("#btnCountAll").onclick = () => {
-    cfg.count = 0; saveCfg(); syncSettingsUI(); syncGate();
+  $("#chkCountAll").onchange = e => {
+    const on = e.target.checked;
+    setCountAll(on);
     const size = poolSize();
-    toast(size ? "每轮抽测当前范围全部 " + size + " 个" : "每轮抽测整个词库");
+    if (on) toast(size ? "全部测试：整轮抽满当前范围 " + size + " 个" : "全部测试：整轮抽满整个词库");
+    else toast("每轮抽 " + effCount() + " 个" + (size ? "（范围共 " + size + " 个）" : ""));
   };
   $("#inpGap").onchange = e => {
     cfg.gap = clamp(e.target.value, 0, 9, 1); saveCfg(); syncSettingsUI();
