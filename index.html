@@ -214,6 +214,10 @@ input,select,textarea{font:inherit;color:inherit}
 #viewListen .layout.lib-masked{grid-template-columns:288px minmax(0,1fr)}
 .field{margin-bottom:10px}
 .field label{display:block;font-size:11.5px;color:var(--muted);letter-spacing:.05em;margin-bottom:5px}
+/* 批量录入标题行：标题 + 「↵ 换行」小按钮 */
+.bulk-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.bulk-hd label{margin:0;min-width:0;line-height:1.35}
+.bulk-hd .mini{flex:none;margin-left:0;padding:2px 8px;line-height:16px;font-size:11px;white-space:nowrap}
 textarea,input[type=text],input[type=number],select{
   width:100%;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;
   padding:9px 11px;font-size:13px;outline:none;transition:.18s;
@@ -1257,13 +1261,18 @@ body.adj-open #toast{bottom:250px}
       </div>
 
       <div class="field">
-        <label>批量录入 · 每行一个「单词 + 释义」</label>
+        <div class="bulk-hd">
+          <label for="bulk">批量录入 · 每行一个「单词 + 释义」</label>
+          <button class="mini" id="btnBulkNl" type="button"
+                  title="光标处插入一个换行；输入法占用回车（按回车只上屏、不换行）时用这个，或按 ⌘/Ctrl + Enter">↵ 换行</button>
+        </div>
         <textarea id="bulk" spellcheck="false" placeholder="abandon 放弃，抛弃
 vanish 消失
 look after 照顾
 consider|考虑，认为
 mutual,相互的"></textarea>
-        <p class="hint">分隔符自动识别：空格 / Tab / <code>|</code> / 逗号 / 冒号 / 短横线。含中文时按中文起点自动切开，所以 <code>look after 照顾</code> 也能正确拆分。</p>
+        <p class="hint">每行一个词条。分隔符自动识别：空格 / Tab / <code>|</code> / 逗号 / 冒号 / 短横线。含中文时按中文起点自动切开，所以 <code>look after 照顾</code> 也能正确拆分。<br>
+          回车没换行？可能是输入法把回车拿去上屏了：按 <code>⌘/Ctrl + Enter</code>，或点右上角「↵ 换行」。</p>
         <input type="text" id="libName" placeholder="新词库名称（留空自动命名）" autocomplete="off">
         <div class="row-btns">
           <button class="btn gold" id="btnImport">存为新词库</button>
@@ -5603,6 +5612,37 @@ function bind() {
     if (l) exportLib(l, !!e.shiftKey);
   };
   $("#lvExport").title = "导出为 Excel 表格（按住 Shift 导出 JSON 备份）";
+
+  /* 批量录入：回车「换行」兜底 —— 输入法（中文拼音等）常把回车拿去上屏，
+     这时页面收不到回车。给一个按钮 + ⌘/Ctrl+Enter 快捷键，保证任何输入法下都能换行 */
+  const insertBulkNewline = () => {
+    const ta = $("#bulk");
+    if (!ta) return;
+    ta.focus();
+    const v = ta.value;
+    if (!v) return;                     // 空框里不先塞空行
+    const s = ta.selectionStart == null ? v.length : ta.selectionStart;
+    const e = ta.selectionEnd == null ? v.length : ta.selectionEnd;
+    try {
+      // setRangeText 能保留浏览器的撤销栈，比直接改 value 好
+      ta.setRangeText("\n", s, e, "end");
+    } catch (err) {
+      ta.value = v.slice(0, s) + "\n" + v.slice(e);
+      ta.selectionStart = ta.selectionEnd = s + 1;
+    }
+    ta.scrollTop = ta.scrollHeight;
+  };
+  $("#btnBulkNl").onclick = e => {
+    e.preventDefault();
+    insertBulkNewline();
+  };
+  // ⌘/Ctrl + Enter：无论输入法是否开着都能传进页面
+  $("#bulk").addEventListener("keydown", e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
+      e.preventDefault();
+      insertBulkNewline();
+    }
+  });
 
   $("#btnImport").onclick = () => {
     const list = parseBulk($("#bulk").value);
